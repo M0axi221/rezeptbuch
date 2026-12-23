@@ -1,0 +1,3801 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#C2592B" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Rezeptbuch" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+  <title>Mamas Rezeptbuch</title>
+  <style>
+    /* ============================================================
+       DESIGN TOKENS & THEMING (Kitchen Light + Dark Mode + 6 Farben)
+       ============================================================ */
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-muted: #F3EFE9;
+      --border: #EAE3DA;
+      --border-strong: #D9CFC2;
+      --accent: #C2592B;
+      --accent-hover: #A84A21;
+      --accent-soft: #F9EAE3;
+      --accent-shadow: rgba(194, 89, 43, 0.28);
+      --text: #1F1D1B;
+      --text-secondary: #6E655D;
+      --text-muted: #93897F;
+      --warn-bg: #FFF5E5;
+      --warn-border: #F2C98A;
+      --warn-text: #8A5300;
+      --danger: #B9382C;
+      --danger-soft: #FCECEB;
+      --success: #2F7D57;
+      --success-soft: #E7F4ED;
+      --shadow-sm: 0 1px 2px rgba(31, 29, 27, 0.04), 0 1px 3px rgba(31, 29, 27, 0.04);
+      --shadow-md: 0 4px 12px rgba(31, 29, 27, 0.06), 0 1px 3px rgba(31, 29, 27, 0.04);
+      --shadow-lg: 0 12px 32px rgba(31, 29, 27, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 999px;
+      --nav-height: 68px;
+      --sidebar-width: 248px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0F1115;
+      --surface: #181B21;
+      --surface-muted: #21252E;
+      --border: #2A2F3A;
+      --border-strong: #3A4150;
+      --accent: #E07A4B;
+      --accent-hover: #EB8B5F;
+      --accent-soft: #2E201B;
+      --accent-shadow: rgba(224, 122, 75, 0.30);
+      --text: #F2EFEA;
+      --text-secondary: #A7A39B;
+      --text-muted: #7C7973;
+      --warn-bg: #2D2315;
+      --warn-border: #6E4E1F;
+      --warn-text: #F6C577;
+      --danger: #E36B5F;
+      --danger-soft: #311D1B;
+      --success: #58B888;
+      --success-soft: #172B22;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 14px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Farb-Themes (Light) */
+    [data-accent="sage"] {
+      --accent: #3F7054;
+      --accent-hover: #325A43;
+      --accent-soft: #E5F0E9;
+      --accent-shadow: rgba(63, 112, 84, 0.28);
+    }
+    [data-accent="berry"] {
+      --accent: #9E3A5E;
+      --accent-hover: #812E4C;
+      --accent-soft: #F7E6EC;
+      --accent-shadow: rgba(158, 58, 94, 0.28);
+    }
+    [data-accent="honey"] {
+      --accent: #B37414;
+      --accent-hover: #915E10;
+      --accent-soft: #FBF0DB;
+      --accent-shadow: rgba(179, 116, 20, 0.28);
+    }
+    [data-accent="ocean"] {
+      --accent: #34608B;
+      --accent-hover: #284C6F;
+      --accent-soft: #E5EEF6;
+      --accent-shadow: rgba(52, 96, 139, 0.28);
+    }
+    [data-accent="cocoa"] {
+      --accent: #6E4C3E;
+      --accent-hover: #583C31;
+      --accent-soft: #F1E9E6;
+      --accent-shadow: rgba(110, 76, 62, 0.28);
+    }
+
+    /* Farb-Themes (Dark) */
+    [data-theme="dark"][data-accent="sage"] {
+      --accent: #6EB18A;
+      --accent-hover: #84C29D;
+      --accent-soft: #1B2B22;
+      --accent-shadow: rgba(110, 177, 138, 0.28);
+    }
+    [data-theme="dark"][data-accent="berry"] {
+      --accent: #DC7298;
+      --accent-hover: #E789AB;
+      --accent-soft: #2E1C23;
+      --accent-shadow: rgba(220, 114, 152, 0.28);
+    }
+    [data-theme="dark"][data-accent="honey"] {
+      --accent: #E3A948;
+      --accent-hover: #EBB864;
+      --accent-soft: #2E2516;
+      --accent-shadow: rgba(227, 169, 72, 0.28);
+    }
+    [data-theme="dark"][data-accent="ocean"] {
+      --accent: #72A6D8;
+      --accent-hover: #89B6E2;
+      --accent-soft: #1A2530;
+      --accent-shadow: rgba(114, 166, 216, 0.28);
+    }
+    [data-theme="dark"][data-accent="cocoa"] {
+      --accent: #BA8D79;
+      --accent-hover: #C89E8B;
+      --accent-soft: #2A211E;
+      --accent-shadow: rgba(186, 141, 121, 0.28);
+    }
+
+    /* ============================================================
+       RESET & GRUNDLAGEN
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ============================================================
+       APP-LAYOUT (Mobile Bottom-Nav / Desktop Sidebar)
+       ============================================================ */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Desktop Sidebar */
+    .sidebar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      flex-direction: column;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 8px 24px;
+      font-weight: 700;
+      font-size: 1.125rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px var(--accent-shadow);
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      transition: background 0.15s, color 0.15s, transform 0.1s;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .nav-btn-primary {
+      margin-top: 8px;
+      background: var(--accent);
+      color: #fff !important;
+      justify-content: center;
+      box-shadow: 0 4px 12px var(--accent-shadow);
+    }
+
+    .nav-btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .sidebar-footer {
+      position: relative;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Main Content Area */
+    .main-area {
+      flex: 1;
+      width: 100%;
+      padding-bottom: calc(var(--nav-height) + 28px + env(safe-area-inset-bottom));
+    }
+
+    /* Mobile Header */
+    .mobile-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mobile-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      min-width: 0;
+    }
+
+    .mobile-brand span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-brand .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .icon-btn.accent-dot-btn {
+      position: relative;
+      color: var(--accent);
+    }
+
+    .icon-btn.ghost {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .icon-btn.ghost:hover {
+      background: var(--surface-muted);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-soft);
+    }
+
+    /* Farb-Theme Popover */
+    .color-popover {
+      position: fixed;
+      z-index: 80;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-lg);
+      width: 244px;
+      animation: toastIn 0.15s ease;
+    }
+
+    .color-popover-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: transform 0.12s, border-color 0.12s, background 0.12s;
+    }
+
+    .swatch-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .swatch-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .swatch-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .swatch-row-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .swatch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .swatch-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .swatch-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .swatch-pill .swatch-circle {
+      width: 16px;
+      height: 16px;
+      border-width: 1.5px;
+    }
+
+    .content-container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Mobile Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr 68px 1fr 1fr;
+      align-items: center;
+      z-index: 40;
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .bnav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 100%;
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+
+    .bnav-item.active {
+      color: var(--accent);
+    }
+
+    .bnav-add-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bnav-add {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px var(--accent-shadow);
+      transform: translateY(-6px);
+      transition: background 0.15s, transform 0.15s;
+    }
+
+    .bnav-add:hover, .bnav-add:active {
+      background: var(--accent-hover);
+      transform: translateY(-4px) scale(0.97);
+    }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 768px) {
+      .content-container {
+        padding: 28px 28px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .sidebar {
+        display: flex;
+      }
+      .mobile-header, .bottom-nav {
+        display: none;
+      }
+      .main-area {
+        margin-left: var(--sidebar-width);
+        padding-bottom: 48px;
+      }
+      .content-container {
+        padding: 36px 40px;
+      }
+    }
+
+    /* ============================================================
+       ALLGEMEINE UI-KOMPONENTEN
+       ============================================================ */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .page-subtitle {
+      margin: 4px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.93rem;
+      line-height: 1.2;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px var(--accent-shadow);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn-soft {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn-soft:hover {
+      filter: brightness(0.96);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .badge-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .badge-sample {
+      background: transparent;
+      border: 1px dashed var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       SUCHE, FILTER & SORTIERUNG
+       ============================================================ */
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 13px 40px 13px 42px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .search-clear:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .sort-select {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 500;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+
+    .pills-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .pills-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.87rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .pill.pill-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .pill.pill-warn.active {
+      background: #C97A10;
+      border-color: #C97A10;
+      color: #fff;
+    }
+
+    /* ============================================================
+       REZEPT-GRID & KARTEN
+       ============================================================ */
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .recipe-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1080px) {
+      .recipe-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .recipe-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .recipe-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .card-media {
+      position: relative;
+      height: 144px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      overflow: hidden;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-fav-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      color: #6E655D;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      transition: transform 0.15s, color 0.15s;
+    }
+
+    [data-theme="dark"] .card-fav-btn {
+      background: rgba(24, 27, 33, 0.88);
+      color: #A7A39B;
+    }
+
+    .card-fav-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .card-fav-btn.is-fav {
+      color: var(--accent);
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .card-meta {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    .card-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 52px 24px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+    }
+
+    .empty-state-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      color: var(--text);
+      font-size: 1.15rem;
+    }
+
+    .empty-state p {
+      margin: 0 0 18px;
+      max-width: 380px;
+      margin-inline: auto;
+      font-size: 0.93rem;
+    }
+
+    /* ============================================================
+       FORMULAR / FÜLLMASKE (HEVY-STIL)
+       ============================================================ */
+    .form-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-section-title {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-grid-3 {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    /* Hevy-ähnliche Zeilen für Zutaten */
+    .ing-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ing-row {
+      display: grid;
+      grid-template-columns: 72px 86px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+    }
+
+    .ing-row.is-header {
+      grid-template-columns: 1fr auto;
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      border-style: dashed;
+    }
+
+    .ing-row .input {
+      padding: 8px 10px;
+      background: var(--surface);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 520px) {
+      .ing-row:not(.is-header) {
+        grid-template-columns: 1fr 1fr auto;
+      }
+      .ing-row:not(.is-header) .ing-name-input {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+    }
+
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .mini-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .mini-btn:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .mini-btn.del:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Schritte */
+    .step-row {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .photo-preview-box {
+      position: relative;
+      display: inline-block;
+      margin-top: 10px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      max-width: 260px;
+    }
+
+    .form-sticky-bar {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      padding-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       REZEPT-DETAILANSICHT & KOCH-MODUS
+       ============================================================ */
+    .detail-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .detail-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .detail-title {
+      margin: 10px 0 8px;
+      font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .detail-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .review-banner {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      margin-bottom: 18px;
+      font-size: 0.93rem;
+    }
+
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 820px) {
+      .detail-layout {
+        grid-template-columns: 340px 1fr;
+        align-items: start;
+      }
+    }
+
+    /* Portionen-Umrechner */
+    .servings-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stepper-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+
+    .stepper-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .detail-ing-header {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin: 16px 0 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-ing-header:first-child {
+      margin-top: 0;
+    }
+
+    .detail-ing-item {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      border-radius: 6px;
+      transition: background 0.12s;
+    }
+
+    .detail-ing-item:last-child {
+      border-bottom: none;
+    }
+
+    .detail-ing-amount {
+      font-weight: 700;
+      min-width: 78px;
+      color: var(--text);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .detail-step-item {
+      display: flex;
+      gap: 14px;
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .detail-step-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Koch-Modus */
+    .cook-mode-active .detail-ing-item,
+    .cook-mode-active .detail-step-item {
+      font-size: 1.18rem;
+      line-height: 1.55;
+      cursor: pointer;
+      padding-block: 12px;
+    }
+
+    .cook-mode-active .detail-ing-item:hover,
+    .cook-mode-active .detail-step-item:hover {
+      background: var(--surface-muted);
+    }
+
+    .is-checked {
+      text-decoration: line-through;
+      opacity: 0.45;
+    }
+
+    /* Küchentimer */
+    .timer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .timer-display {
+      font-size: 1.85rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      color: var(--accent);
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    details.photo-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      margin-top: 18px;
+    }
+
+    details.photo-panel summary {
+      cursor: pointer;
+      font-weight: 700;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    details.photo-panel img {
+      margin-top: 14px;
+      border-radius: var(--radius-md);
+      max-height: 520px;
+      object-fit: contain;
+      background: var(--bg);
+    }
+
+    /* ============================================================
+       ARCHIV / BACKUP / EINSTELLUNGEN
+       ============================================================ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 720px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .kpi-val {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .kpi-label {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    .radio-option input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+    }
+
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+
+    .alert-success {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .code-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--surface-muted);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+
+    /* ============================================================
+       TOAST & MODAL
+       ============================================================ */
+    .toast-container {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-height) + 18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: calc(100% - 32px);
+      max-width: 380px;
+    }
+
+    @media (min-width: 960px) {
+      .toast-container {
+        bottom: 24px;
+      }
+    }
+
+    .toast {
+      background: #1F1D1B;
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: toastIn 0.2s ease;
+    }
+
+    [data-theme="dark"] .toast {
+      background: #F2EFEA;
+      color: #1F1D1B;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 17, 21, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+    }
+
+    .modal p {
+      margin: 0 0 20px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* ============================================================
+       DRUCKANSICHT (@media print)
+       ============================================================ */
+    @media print {
+      .sidebar, .mobile-header, .bottom-nav, .detail-topbar, .detail-actions,
+      .timer-bar, .servings-bar .stepper, .no-print, .toast-container, .modal-backdrop, .color-popover {
+        display: none !important;
+      }
+      body, html {
+        background: #fff !important;
+        color: #000 !important;
+      }
+      .main-area {
+        margin-left: 0 !important;
+        padding: 0 !important;
+      }
+      .content-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .card, .detail-hero {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 0 12px 0 !important;
+      }
+      .detail-layout {
+        grid-template-columns: 240px 1fr !important;
+        gap: 24px !important;
+      }
+      details.photo-panel {
+        display: none !important;
+      }
+    }
+
+    /* ============================================================
+       PASSWORT-SPERRBILDSCHIRM (AES-256-GCM Web Crypto)
+       ============================================================ */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px 26px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+    .lock-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      margin: 0 auto 14px;
+      box-shadow: 0 8px 20px var(--accent-shadow);
+      overflow: hidden;
+    }
+    .lock-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .lock-title {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .lock-sub {
+      margin: 0 0 22px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .lock-pw-wrap {
+      position: relative;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .lock-pw-wrap .input {
+      padding: 13px 46px 13px 14px;
+      font-size: 1rem;
+    }
+    .lock-eye-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .lock-eye-btn:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+    .lock-remember {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin: 6px 0 18px;
+      cursor: pointer;
+    }
+    .lock-remember input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .lock-error {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 0.87rem;
+      text-align: left;
+      line-height: 1.4;
+    }
+    .lock-foot {
+      margin-top: 18px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sperrbildschirm (nur sichtbar, solange dieses Gerät noch nicht entsperrt wurde) -->
+  <div id="lock-screen" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <form class="lock-card" id="lock-form" autocomplete="on">
+      <div class="lock-logo">
+        <img src="./icons/icon-180.png" alt="Mamas Rezeptbuch" />
+      </div>
+      <h1 class="lock-title" id="lock-title">Mamas Rezeptbuch</h1>
+      <p class="lock-sub">Einmalig das Passwort eingeben – danach bleibt dein Rezeptbuch auf diesem Gerät entsperrt.</p>
+      <div class="lock-pw-wrap">
+        <label class="sr-only" for="lock-pw-input">Passwort</label>
+        <input type="password" id="lock-pw-input" class="input" placeholder="Passwort eingeben" autocomplete="current-password" required />
+        <button type="button" id="lock-eye-btn" class="lock-eye-btn" aria-label="Passwort anzeigen" title="Passwort anzeigen/verbergen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <label class="lock-remember">
+        <input type="checkbox" id="lock-remember-cb" checked />
+        <span>Auf diesem Gerät angemeldet bleiben</span>
+      </label>
+      <button type="submit" id="lock-submit-btn" class="btn btn-primary" style="width:100%; padding:13px 18px;">
+        Entsperren
+      </button>
+      <div id="lock-error" class="lock-error hidden" role="alert"></div>
+      <div class="lock-foot">AES-256-GCM verschlüsselt · offline nutzbar</div>
+    </form>
+  </div>
+
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Hauptnavigation">
+      <div class="brand">
+        <div class="brand-icon" id="sidebar-brand-icon"></div>
+        <span class="js-app-title">Mamas Rezeptbuch</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-btn" data-nav="recipes">
+          <span data-icon="book"></span> Rezepte
+        </button>
+        <button class="nav-btn" data-nav="favorites">
+          <span data-icon="heart"></span> Favoriten
+        </button>
+        <button class="nav-btn" data-nav="archive">
+          <span data-icon="archive"></span> Archiv &amp; Backup
+        </button>
+        <button class="nav-btn nav-btn-primary" data-nav="new">
+          <span data-icon="plus"></span> Neues Rezept
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <span>Theme</span>
+        <div class="footer-actions">
+          <button class="icon-btn accent-dot-btn" id="color-toggle-desktop" title="Farb-Theme ändern" aria-label="Farb-Theme ändern"></button>
+          <button class="icon-btn" id="theme-toggle-desktop" title="Hell/Dunkel umschalten" aria-label="Hell/Dunkel umschalten"></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Hauptbereich -->
+    <div class="main-area">
+      <!-- Mobile Header -->
+      <header class="mobile-header">
+        <div class="mobile-brand">
+          <div class="brand-icon" id="mobile-brand-icon"></div>
+          <span class="js-app-title">Mamas Rezeptbuch</span>
+        </div>
+        <div class="footer-actions">
+          <button class="icon-btn accent-dot-btn" id="color-toggle-mobile" title="Farb-Theme ändern" aria-label="Farb-Theme ändern"></button>
+          <button class="icon-btn" id="theme-toggle-mobile" title="Hell/Dunkel umschalten" aria-label="Hell/Dunkel umschalten"></button>
+        </div>
+      </header>
+
+      <main class="content-container" id="app-root"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <button class="bnav-item" data-nav="recipes">
+        <span data-icon="book"></span>
+        <span>Rezepte</span>
+      </button>
+      <button class="bnav-item" data-nav="favorites">
+        <span data-icon="heart"></span>
+        <span>Favoriten</span>
+      </button>
+      <div class="bnav-add-wrap">
+        <button class="bnav-add" data-nav="new" aria-label="Neues Rezept erstellen">
+          <span data-icon="plus"></span>
+        </button>
+      </div>
+      <button class="bnav-item" data-nav="archive">
+        <span data-icon="archive"></span>
+        <span>Archiv</span>
+      </button>
+      <button class="bnav-item" id="bnav-search-jump">
+        <span data-icon="search"></span>
+        <span>Suchen</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Color Popover, Toast & Modal Container -->
+  <div id="color-popover-root"></div>
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+  <div id="modal-root"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         1. KONSTANTEN, FARB-THEMES, KATEGORIEN & ALLE 36 REZEPTE
+         ============================================================ */
+      const STORAGE_KEY = 'mamas_rezeptbuch_data_v2';
+      const SETTINGS_KEY = 'mamas_rezeptbuch_settings_v2';
+
+      const ACCENT_THEMES = [
+        { id: 'terracotta', label: 'Terrakotta', color: '#C2592B' },
+        { id: 'sage',       label: 'Salbei',     color: '#3F7054' },
+        { id: 'berry',      label: 'Beere',      color: '#9E3A5E' },
+        { id: 'honey',      label: 'Honig',      color: '#B37414' },
+        { id: 'ocean',      label: 'Blau',       color: '#34608B' },
+        { id: 'cocoa',      label: 'Kakao',      color: '#6E4C3E' }
+      ];
+
+      const CATEGORIES = [
+        'Backen & Kuchen',
+        'Plätzchen & Gebäck',
+        'Brot & Brötchen',
+        'Hauptgerichte',
+        'Salate & Beilagen',
+        'Desserts & Süßes',
+        'Suppen & Eintöpfe',
+        'Soßen & Dips',
+        'Frühstück',
+        'Sonstiges'
+      ];
+
+      const UNITS = [
+        'g', 'kg', 'ml', 'l', 'EL', 'TL', 'Msp.', 'Prise', 'Stück',
+        'Pck.', 'Würfel', 'Becher', 'Tasse', 'Glas', 'Bund', 'Zehe', 'nach Bedarf'
+      ];
+
+      // Alle 36 digitalisierten & geprüften Rezepte aus dem Rezeptbuch
+      const INITIAL_RECIPES = []; // Rezepte liegen verschlüsselt in ./recipes.enc.json
+
+      /* ============================================================
+         2. SAUBERE INLINE-SVGs (100% OFFLINE)
+         ============================================================ */
+      const ICONS = {
+        book: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+        heart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+        heartFilled: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+        plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+        archive: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>',
+        search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+        x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+        back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+        clock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+        users: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        flame: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+        edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+        copy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+        trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+        download: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+        upload: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+        print: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+        sun: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+        moon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+        palette: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>',
+        up: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>',
+        down: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+        alert: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+        image: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+        chef: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>',
+        utensils: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+        cake: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg>',
+        bread: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10c-1.1 0-2-.9-2-2V7c0-2.8 4.5-5 10-5s10 2.2 10 5v1c0 1.1-.9 2-2 2"/><path d="M4 10v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M9 10v2"/><path d="M15 10v2"/></svg>',
+        soup: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M7 21h10"/><path d="M19.5 12 22 6"/><path d="M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62"/><path d="M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62"/><path d="M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62"/></svg>'
+      };
+
+      function getCategoryIcon(cat) {
+        if (cat === 'Backen & Kuchen' || cat === 'Plätzchen & Gebäck' || cat === 'Desserts & Süßes') return ICONS.cake;
+        if (cat === 'Brot & Brötchen') return ICONS.bread;
+        if (cat === 'Suppen & Eintöpfe') return ICONS.soup;
+        return ICONS.utensils;
+      }
+
+      /* ============================================================
+         3. APP-STATE & PERSISTENZ (localStorage)
+         ============================================================ */
+      let state = {
+        recipes: [],
+        settings: {
+          theme: 'light',
+          accent: 'terracotta',
+          appTitle: 'Mamas Rezeptbuch',
+          lastBackupAt: null
+        },
+        view: 'recipes', // 'recipes' | 'favorites' | 'detail' | 'form' | 'archive'
+        activeRecipeId: null,
+        editingRecipeId: null,
+        search: '',
+        category: 'Alle',
+        sort: 'alpha',
+        onlyReview: false,
+        colorPopoverOpen: false,
+        // Detail-Ansicht (flüchtig)
+        detailServings: 4,
+        cookMode: false,
+        checkedIngs: {},
+        checkedSteps: {},
+        // Timer
+        timerSeconds: 0,
+        timerRunning: false,
+        timerInterval: null,
+        // Import-Feedback
+        importFeedback: null
+      };
+
+      let activeStorage = localStorage;
+
+      function base64ToBytes(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      async function decryptEncryptedPayload(encObj, password) {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error('NO_SUBTLE');
+        }
+        if (!encObj || encObj.format !== 'mamas-rezeptbuch-encrypted' || !encObj.salt || !encObj.iv || !encObj.ciphertext) {
+          throw new Error('INVALID_FORMAT');
+        }
+        const salt = base64ToBytes(encObj.salt);
+        const iv = base64ToBytes(encObj.iv);
+        const ciphertext = base64ToBytes(encObj.ciphertext);
+        const iterations = Number(encObj.iterations) || 310000;
+
+        const enc = new TextEncoder();
+        const keyMaterial = await crypto.subtle.importKey(
+          'raw',
+          enc.encode(password),
+          { name: 'PBKDF2' },
+          false,
+          ['deriveKey']
+        );
+        const key = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: salt, iterations: iterations, hash: 'SHA-256' },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+        const plainBuf = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: iv },
+          key,
+          ciphertext
+        );
+        const jsonStr = new TextDecoder().decode(plainBuf);
+        return JSON.parse(jsonStr);
+      }
+
+      async function fetchAndDecryptRecipes(password) {
+        if (location.protocol === 'file:') {
+          throw new Error('FILE_PROTOCOL');
+        }
+        let resp;
+        try {
+          resp = await fetch('./recipes.enc.json?t=' + Date.now(), { cache: 'no-store' });
+        } catch (err) {
+          throw new Error('FETCH_FAILED');
+        }
+        if (resp.status === 404) {
+          throw new Error('NOT_FOUND');
+        }
+        if (!resp.ok) {
+          throw new Error('HTTP_' + resp.status);
+        }
+        const encObj = await resp.json();
+        return await decryptEncryptedPayload(encObj, password);
+      }
+
+      function formatCryptoError(err) {
+        const msg = err && err.message ? err.message : '';
+        if (msg === 'FILE_PROTOCOL') {
+          return 'Wegen Browser-Sicherheit bitte über GitHub Pages (HTTPS) oder einen lokalen Server öffnen.';
+        }
+        if (msg === 'NOT_FOUND') {
+          return 'Datei „recipes.enc.json“ wurde noch nicht gefunden. Bitte mit dem lokalen Tool verschluesseln.html erzeugen und mit hochladen.';
+        }
+        if (msg === 'FETCH_FAILED') {
+          return 'Keine Verbindung zur Datei „recipes.enc.json“. Beim ersten Entsperren wird Internet benötigt.';
+        }
+        if (msg === 'INVALID_FORMAT') {
+          return 'Die Datei „recipes.enc.json“ hat kein gültiges Format.';
+        }
+        if (msg === 'NO_SUBTLE') {
+          return 'Dieser Browser unterstützt keine Web-Crypto-Verschlüsselung (HTTPS erforderlich).';
+        }
+        if (msg.startsWith('HTTP_')) {
+          return 'Fehler beim Laden von „recipes.enc.json“ (' + msg.replace('HTTP_', 'HTTP ') + ').';
+        }
+        return 'Falsches Passwort – bitte noch einmal prüfen.';
+      }
+
+      function loadState() {
+        try {
+          const savedSettings = localStorage.getItem(SETTINGS_KEY);
+          if (savedSettings) {
+            state.settings = Object.assign({}, state.settings, JSON.parse(savedSettings));
+          }
+        } catch (e) {
+          console.warn('Einstellungen konnten nicht geladen werden:', e);
+        }
+
+        let unlocked = false;
+        try {
+          const savedLocal = localStorage.getItem(STORAGE_KEY);
+          if (savedLocal) {
+            const parsed = JSON.parse(savedLocal);
+            if (Array.isArray(parsed)) {
+              state.recipes = parsed;
+              activeStorage = localStorage;
+              unlocked = true;
+            }
+          } else {
+            const savedSession = sessionStorage.getItem(STORAGE_KEY);
+            if (savedSession) {
+              const parsed = JSON.parse(savedSession);
+              if (Array.isArray(parsed)) {
+                state.recipes = parsed;
+                activeStorage = sessionStorage;
+                unlocked = true;
+              }
+            }
+          }
+        } catch (e) {
+          console.warn('Rezepte konnten nicht geladen werden:', e);
+        }
+
+        applyTheme();
+        applyAppTitle();
+        return unlocked;
+      }
+
+      function saveRecipes(silent) {
+        try {
+          activeStorage.setItem(STORAGE_KEY, JSON.stringify(state.recipes));
+          return true;
+        } catch (e) {
+          if (!silent) {
+            showToast('Speicher voll! Bitte entferne große Fotos oder sichere ein Backup.');
+          }
+          return false;
+        }
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+        } catch (e) {
+          console.warn('Einstellungen konnten nicht gespeichert werden:', e);
+        }
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.settings.theme === 'dark' ? 'dark' : 'light');
+        const validAccent = ACCENT_THEMES.some(t => t.id === state.settings.accent) ? state.settings.accent : 'terracotta';
+        document.documentElement.setAttribute('data-accent', validAccent);
+        const metaTc = document.getElementById('meta-theme-color');
+        if (metaTc) {
+          const accObj = ACCENT_THEMES.find(t => t.id === validAccent);
+          metaTc.setAttribute('content', state.settings.theme === 'dark' ? '#0F1115' : (accObj ? accObj.color : '#C2592B'));
+        }
+        const icon = state.settings.theme === 'dark' ? ICONS.sun : ICONS.moon;
+        const dBtn = document.getElementById('theme-toggle-desktop');
+        const mBtn = document.getElementById('theme-toggle-mobile');
+        if (dBtn) dBtn.innerHTML = icon;
+        if (mBtn) mBtn.innerHTML = icon;
+        const cdBtn = document.getElementById('color-toggle-desktop');
+        const cmBtn = document.getElementById('color-toggle-mobile');
+        if (cdBtn) cdBtn.innerHTML = ICONS.palette;
+        if (cmBtn) cmBtn.innerHTML = ICONS.palette;
+      }
+
+      function toggleTheme() {
+        state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+        saveSettings();
+        applyTheme();
+      }
+
+      function setAccent(accentId) {
+        if (!ACCENT_THEMES.some(t => t.id === accentId)) return;
+        state.settings.accent = accentId;
+        saveSettings();
+        applyTheme();
+        const found = ACCENT_THEMES.find(t => t.id === accentId);
+        showToast(`Farbe: ${found.label}`);
+        closeColorPopover();
+        if (state.view === 'archive') render();
+      }
+
+      function closeColorPopover() {
+        state.colorPopoverOpen = false;
+        const root = document.getElementById('color-popover-root');
+        if (root) root.innerHTML = '';
+      }
+
+      function toggleColorPopover(anchorEl) {
+        if (state.colorPopoverOpen) {
+          closeColorPopover();
+          return;
+        }
+        state.colorPopoverOpen = true;
+        const rect = anchorEl.getBoundingClientRect();
+        const root = document.getElementById('color-popover-root');
+        const isDesktopSidebar = rect.left < 200 && rect.top > window.innerHeight / 2;
+        const stylePos = isDesktopSidebar
+          ? `left:${Math.max(12, rect.left)}px; bottom:${window.innerHeight - rect.top + 10}px;`
+          : `right:${Math.max(12, window.innerWidth - rect.right)}px; top:${rect.bottom + 8}px;`;
+
+        root.innerHTML = `
+          <div class="color-popover" style="${stylePos}" role="dialog" aria-label="Farb-Theme wählen">
+            <div class="color-popover-title">
+              <span>Farbe wählen</span>
+              <button type="button" class="mini-btn" id="close-color-pop" aria-label="Schließen">${ICONS.x}</button>
+            </div>
+            <div class="swatch-grid">
+              ${ACCENT_THEMES.map(t => `
+                <button type="button" class="swatch-btn ${state.settings.accent === t.id ? 'active' : ''}" data-pick-accent="${t.id}">
+                  <span class="swatch-circle" style="background:${t.color};"></span>
+                  <span>${esc(t.label)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        document.getElementById('close-color-pop').onclick = (e) => {
+          e.stopPropagation();
+          closeColorPopover();
+        };
+        root.querySelectorAll('[data-pick-accent]').forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            setAccent(btn.dataset.pickAccent);
+          };
+        });
+      }
+
+      function applyAppTitle() {
+        const title = state.settings.appTitle || 'Mamas Rezeptbuch';
+        document.title = title;
+        document.querySelectorAll('.js-app-title').forEach(el => {
+          el.textContent = title;
+        });
+      }
+
+      /* ============================================================
+         4. HILFSFUNKTIONEN (XSS-Schutz, Mengen-Umrechnung, ID)
+         ============================================================ */
+      function esc(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function genId() {
+        return 'rez-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function hasReviewFlag(r) {
+        if (r.needsReview) return true;
+        const blob = [
+          r.title, r.notes, r.reviewNote, r.source,
+          ...(r.steps || []),
+          ...(r.ingredients || []).map(i => (i.amount || '') + ' ' + (i.name || ''))
+        ].join(' ');
+        return blob.includes('[?]');
+      }
+
+      function totalMinutes(r) {
+        return (Number(r.prepMinutes) || 0) + (Number(r.cookMinutes) || 0);
+      }
+
+      function formatDuration(min) {
+        min = Number(min) || 0;
+        if (min <= 0) return '';
+        if (min < 60) return min + ' Min.';
+        const h = Math.floor(min / 60);
+        const m = min % 60;
+        return m ? `${h} Std. ${m} Min.` : `${h} Std.`;
+      }
+
+      function parseSingleNumber(raw) {
+        const s = raw.trim().replace(',', '.');
+        const mixedMatch = s.match(/^(\d+(?:\.\d+)?)\s+(\d+)\s*\/\s*(\d+)$/);
+        if (mixedMatch) {
+          return parseFloat(mixedMatch[1]) + parseFloat(mixedMatch[2]) / parseFloat(mixedMatch[3]);
+        }
+        const fracMatch = s.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+        if (fracMatch && parseFloat(fracMatch[2]) !== 0) {
+          return parseFloat(fracMatch[1]) / parseFloat(fracMatch[2]);
+        }
+        const num = parseFloat(s);
+        return isNaN(num) ? null : num;
+      }
+
+      function formatGermanNumber(val) {
+        if (val <= 0) return '0';
+        let rounded;
+        if (val < 10) rounded = Math.round(val * 100) / 100;
+        else if (val < 50) rounded = Math.round(val * 10) / 10;
+        else rounded = Math.round(val);
+        return rounded.toString().replace('.', ',');
+      }
+
+      function scaleAmount(amountStr, baseServings, targetServings) {
+        if (!amountStr) return '';
+        const str = String(amountStr).trim();
+        if (!str || !baseServings || baseServings === targetServings) return str;
+        const factor = targetServings / baseServings;
+
+        const rangeMatch = str.match(/^(.+?)\s*([-–])\s*(.+)$/);
+        if (rangeMatch) {
+          const a = parseSingleNumber(rangeMatch[1]);
+          const b = parseSingleNumber(rangeMatch[3]);
+          if (a !== null && b !== null) {
+            return `${formatGermanNumber(a * factor)}${rangeMatch[2]}${formatGermanNumber(b * factor)}`;
+          }
+        }
+
+        const n = parseSingleNumber(str);
+        if (n !== null) {
+          return formatGermanNumber(n * factor);
+        }
+        return str;
+      }
+
+      function showToast(msg) {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      function showConfirm({ title, message, confirmLabel = 'Bestätigen', danger = false, onConfirm }) {
+        const root = document.getElementById('modal-root');
+        root.innerHTML = `
+          <div class="modal-backdrop" id="modal-bg">
+            <div class="modal" role="dialog" aria-modal="true">
+              <h3>${esc(title)}</h3>
+              <p>${esc(message)}</p>
+              <div class="modal-actions">
+                <button class="btn btn-secondary" id="modal-cancel">Abbrechen</button>
+                <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" id="modal-ok">${esc(confirmLabel)}</button>
+              </div>
+            </div>
+          </div>
+        `;
+        const close = () => { root.innerHTML = ''; };
+        document.getElementById('modal-cancel').onclick = close;
+        document.getElementById('modal-bg').onclick = (e) => { if (e.target.id === 'modal-bg') close(); };
+        document.getElementById('modal-ok').onclick = () => { close(); onConfirm(); };
+      }
+
+      /* ============================================================
+         5. KÜCHENTIMER (Web Audio Piepton ohne externe Dateien)
+         ============================================================ */
+      function playBeep() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.6);
+        } catch (e) {}
+      }
+
+      function formatTimer(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function stopTimerInterval() {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+        state.timerRunning = false;
+      }
+
+      function startTimer() {
+        if (state.timerSeconds <= 0) return;
+        stopTimerInterval();
+        state.timerRunning = true;
+        state.timerInterval = setInterval(() => {
+          state.timerSeconds--;
+          const disp = document.getElementById('timer-display');
+          if (disp) disp.textContent = formatTimer(Math.max(0, state.timerSeconds));
+          if (state.timerSeconds <= 0) {
+            stopTimerInterval();
+            playBeep();
+            setTimeout(playBeep, 350);
+            showToast('Küchentimer abgelaufen!');
+            const btn = document.getElementById('timer-start-btn');
+            if (btn) btn.textContent = 'Start';
+          }
+        }, 1000);
+      }
+
+      /* ============================================================
+         6. NAVIGATION & RENDER-STEUERUNG
+         ============================================================ */
+      function navigate(view, opts = {}) {
+        closeColorPopover();
+        if (view !== 'detail') {
+          stopTimerInterval();
+          state.cookMode = false;
+        }
+        state.view = view;
+        if (view === 'detail' && opts.id) {
+          const r = state.recipes.find(x => x.id === opts.id);
+          if (r) {
+            state.activeRecipeId = r.id;
+            state.detailServings = Number(r.servings) || 4;
+            state.checkedIngs = {};
+            state.checkedSteps = {};
+          }
+        }
+        if (view === 'form') {
+          state.editingRecipeId = opts.id || null;
+        }
+        updateNavHighlight();
+        render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function updateNavHighlight() {
+        const active = state.view === 'form' ? 'new' : (state.view === 'detail' ? 'recipes' : state.view);
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          if (btn.dataset.nav === active && !btn.classList.contains('nav-btn-primary') && !btn.classList.contains('bnav-add')) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+      }
+
+      function render() {
+        const root = document.getElementById('app-root');
+        if (state.view === 'recipes' || state.view === 'favorites') {
+          renderListView(root, state.view === 'favorites');
+        } else if (state.view === 'detail') {
+          renderDetailView(root);
+        } else if (state.view === 'form') {
+          renderFormView(root);
+        } else if (state.view === 'archive') {
+          renderArchiveView(root);
+        }
+      }
+
+      /* ============================================================
+         7. VIEW: REZEPTE & FAVORITEN
+         ============================================================ */
+      function getFilteredRecipes(onlyFavs) {
+        const q = state.search.trim().toLowerCase();
+        let list = state.recipes.filter(r => {
+          if (onlyFavs && !r.favorite) return false;
+          if (!onlyFavs && state.category !== 'Alle' && r.category !== state.category) return false;
+          if (!onlyFavs && state.onlyReview && !hasReviewFlag(r)) return false;
+          if (!q) return true;
+          const haystack = [
+            r.title,
+            r.category,
+            r.source,
+            r.notes,
+            r.reviewNote,
+            ...(r.tags || []),
+            ...(r.steps || []),
+            ...(r.ingredients || []).map(i => `${i.amount || ''} ${i.unit || ''} ${i.name || ''}`)
+          ].join(' ').toLowerCase();
+          return haystack.includes(q);
+        });
+
+        list.sort((a, b) => {
+          if (state.sort === 'alpha') return (a.title || '').localeCompare(b.title || '', 'de');
+          if (state.sort === 'fastest') {
+            const ta = totalMinutes(a) || 9999;
+            const tb = totalMinutes(b) || 9999;
+            return ta - tb;
+          }
+          if (state.sort === 'favorites') {
+            if (!!b.favorite !== !!a.favorite) return b.favorite ? 1 : -1;
+            return (a.title || '').localeCompare(b.title || '', 'de');
+          }
+          return new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0);
+        });
+
+        return list;
+      }
+
+      function renderRecipeCardsHTML(list) {
+        return list.map(r => {
+          const mins = totalMinutes(r);
+          const ingCount = (r.ingredients || []).filter(i => !i.isHeader).length;
+          const review = hasReviewFlag(r);
+          return `
+            <article class="recipe-card" data-open-id="${esc(r.id)}">
+              <div class="card-media">
+                ${r.image
+                  ? `<img src="${esc(r.image)}" alt="${esc(r.title)}" loading="lazy" />`
+                  : getCategoryIcon(r.category)
+                }
+                <button class="card-fav-btn ${r.favorite ? 'is-fav' : ''}" data-fav-id="${esc(r.id)}" aria-label="${r.favorite ? 'Aus Favoriten entfernen' : 'Als Favorit markieren'}">
+                  ${r.favorite ? ICONS.heartFilled : ICONS.heart}
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="card-badges">
+                  <span class="badge badge-accent">${esc(r.category || 'Sonstiges')}</span>
+                  ${review ? `<span class="badge badge-warn">? Prüfen</span>` : ''}
+                  ${r.isSample ? `<span class="badge badge-sample">Beispiel</span>` : ''}
+                </div>
+                <h2 class="card-title">${esc(r.title || 'Unbenanntes Rezept')}</h2>
+                <div class="card-meta">
+                  ${mins > 0 ? `<span class="card-meta-item">${ICONS.clock} ${esc(formatDuration(mins))}</span>` : ''}
+                  ${r.servings ? `<span class="card-meta-item">${ICONS.users} ${esc(r.servings)} Port.</span>` : ''}
+                  <span class="card-meta-item">${ingCount} Zutaten</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderListView(root, onlyFavs) {
+        const reviewCount = state.recipes.filter(hasReviewFlag).length;
+        const filtered = getFilteredRecipes(onlyFavs);
+
+        root.innerHTML = `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">${onlyFavs ? 'Favoriten' : 'Alle Rezepte'}</h1>
+              <p class="page-subtitle">${filtered.length} ${filtered.length === 1 ? 'Rezept' : 'Rezepte'} ${onlyFavs ? 'mit Herz markiert' : 'in der Sammlung'}</p>
+            </div>
+            <button class="btn btn-primary" id="header-new-btn">${ICONS.plus} Rezept hinzufügen</button>
+          </div>
+
+          <div class="search-row">
+            <div class="search-box">
+              ${ICONS.search}
+              <input type="search" class="search-input" id="search-input" placeholder="Titel, Zutat, Tag oder Notiz suchen…" value="${esc(state.search)}" />
+              ${state.search ? `<button class="search-clear" id="search-clear" aria-label="Suche leeren">${ICONS.x}</button>` : ''}
+            </div>
+            <select class="sort-select" id="sort-select" aria-label="Sortierung">
+              <option value="alpha" ${state.sort === 'alpha' ? 'selected' : ''}>A – Z</option>
+              <option value="newest" ${state.sort === 'newest' ? 'selected' : ''}>Neueste zuerst</option>
+              <option value="fastest" ${state.sort === 'fastest' ? 'selected' : ''}>Schnellste</option>
+              <option value="favorites" ${state.sort === 'favorites' ? 'selected' : ''}>Favoriten zuerst</option>
+            </select>
+          </div>
+
+          ${!onlyFavs ? `
+            <div class="pills-scroll" role="tablist" aria-label="Kategorien">
+              ${reviewCount > 0 ? `
+                <button class="pill pill-warn ${state.onlyReview ? 'active' : ''}" id="pill-review">
+                  ${ICONS.alert} Offene Fragen (${reviewCount})
+                </button>
+              ` : ''}
+              <button class="pill ${state.category === 'Alle' && !state.onlyReview ? 'active' : ''}" data-cat="Alle">Alle</button>
+              ${CATEGORIES.map(c => {
+                const cnt = state.recipes.filter(r => r.category === c).length;
+                return cnt > 0
+                  ? `<button class="pill ${state.category === c ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)} (${cnt})</button>`
+                  : `<button class="pill ${state.category === c ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          <div id="grid-container"></div>
+        `;
+
+        const gridContainer = document.getElementById('grid-container');
+        if (filtered.length === 0) {
+          gridContainer.innerHTML = onlyFavs && !state.search
+            ? `<div class="empty-state">
+                <div class="empty-state-icon">${ICONS.heart}</div>
+                <h3>Noch keine Favoriten</h3>
+                <p>Tippe bei deinen Lieblingsrezepten einfach auf das Herz, damit du sie hier sofort wiederfindest.</p>
+                <button class="btn btn-primary" id="empty-go-all">Rezepte durchstöbern</button>
+              </div>`
+            : `<div class="empty-state">
+                <div class="empty-state-icon">${ICONS.search}</div>
+                <h3>Keine Rezepte gefunden</h3>
+                <p>Versuche einen anderen Suchbegriff oder setze die Filter zurück.</p>
+                <button class="btn btn-secondary" id="empty-reset">Filter zurücksetzen</button>
+              </div>`;
+          const goAll = document.getElementById('empty-go-all');
+          if (goAll) goAll.onclick = () => navigate('recipes');
+          const resetBtn = document.getElementById('empty-reset');
+          if (resetBtn) resetBtn.onclick = () => {
+            state.search = '';
+            state.category = 'Alle';
+            state.onlyReview = false;
+            render();
+          };
+        } else {
+          gridContainer.innerHTML = `<div class="recipe-grid">${renderRecipeCardsHTML(filtered)}</div>`;
+        }
+
+        document.getElementById('header-new-btn').onclick = () => navigate('form');
+
+        const sInput = document.getElementById('search-input');
+        sInput.addEventListener('input', (e) => {
+          state.search = e.target.value;
+          const pos = e.target.selectionStart;
+          renderListView(root, onlyFavs);
+          const nextInput = document.getElementById('search-input');
+          nextInput.focus();
+          try { nextInput.setSelectionRange(pos, pos); } catch (_) {}
+        });
+
+        const clearBtn = document.getElementById('search-clear');
+        if (clearBtn) clearBtn.onclick = () => {
+          state.search = '';
+          render();
+        };
+
+        document.getElementById('sort-select').onchange = (e) => {
+          state.sort = e.target.value;
+          render();
+        };
+
+        root.querySelectorAll('[data-cat]').forEach(btn => {
+          btn.onclick = () => {
+            state.category = btn.dataset.cat;
+            state.onlyReview = false;
+            render();
+          };
+        });
+
+        const revPill = document.getElementById('pill-review');
+        if (revPill) {
+          revPill.onclick = () => {
+            state.onlyReview = !state.onlyReview;
+            if (state.onlyReview) state.category = 'Alle';
+            render();
+          };
+        }
+
+        bindCardEvents(root);
+      }
+
+      function bindCardEvents(root) {
+        root.querySelectorAll('[data-fav-id]').forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const r = state.recipes.find(x => x.id === btn.dataset.favId);
+            if (!r) return;
+            r.favorite = !r.favorite;
+            saveRecipes();
+            showToast(r.favorite ? 'Zu Favoriten hinzugefügt' : 'Aus Favoriten entfernt');
+            render();
+          };
+        });
+
+        root.querySelectorAll('[data-open-id]').forEach(card => {
+          card.onclick = () => navigate('detail', { id: card.dataset.openId });
+        });
+      }
+
+      /* ============================================================
+         8. VIEW: REZEPT-DETAILANSICHT & KOCH-MODUS
+         ============================================================ */
+      function renderDetailView(root) {
+        const r = state.recipes.find(x => x.id === state.activeRecipeId);
+        if (!r) {
+          navigate('recipes');
+          return;
+        }
+        const baseServ = Number(r.servings) || 1;
+        const review = hasReviewFlag(r);
+
+        root.innerHTML = `
+          <div class="${state.cookMode ? 'cook-mode-active' : ''}">
+            <div class="detail-topbar no-print">
+              <button class="btn btn-secondary btn-sm" id="detail-back">${ICONS.back} Zurück</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn ${state.cookMode ? 'btn-primary' : 'btn-soft'} btn-sm" id="toggle-cook-mode">
+                  ${ICONS.chef} ${state.cookMode ? 'Koch-Modus an' : 'Koch-Modus'}
+                </button>
+                <button class="icon-btn ${r.favorite ? 'is-fav' : ''}" id="detail-fav-btn" style="color:${r.favorite ? 'var(--accent)' : 'var(--text-secondary)'};" aria-label="Favorit umschalten">
+                  ${r.favorite ? ICONS.heartFilled : ICONS.heart}
+                </button>
+              </div>
+            </div>
+
+            ${state.cookMode ? `
+              <div class="timer-bar no-print">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="timer-display" id="timer-display">${formatTimer(state.timerSeconds)}</span>
+                  <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    ${[5, 10, 15, 30].map(m => `<button class="btn btn-secondary btn-sm" data-timer-set="${m}">${m}m</button>`).join('')}
+                  </div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn btn-primary btn-sm" id="timer-start-btn">${state.timerRunning ? 'Pause' : 'Start'}</button>
+                  <button class="btn btn-secondary btn-sm" id="timer-reset-btn">Reset</button>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="detail-hero">
+              <div class="card-badges">
+                <span class="badge badge-accent">${esc(r.category || 'Sonstiges')}</span>
+                ${r.source ? `<span class="badge">Quelle: ${esc(r.source)}</span>` : ''}
+                ${r.isSample ? `<span class="badge badge-sample">Beispielrezept</span>` : ''}
+                ${(r.tags || []).map(t => `<span class="badge">#${esc(t)}</span>`).join('')}
+              </div>
+              <h1 class="detail-title">${esc(r.title)}</h1>
+              <div class="detail-stats">
+                ${r.prepMinutes ? `<span class="stat-chip">${ICONS.clock} Vorbereitung: ${esc(formatDuration(r.prepMinutes))}</span>` : ''}
+                ${r.cookMinutes ? `<span class="stat-chip">${ICONS.clock} Kochen/Backen: ${esc(formatDuration(r.cookMinutes))}</span>` : ''}
+                ${r.ovenTemp ? `<span class="stat-chip">${ICONS.flame} ${esc(r.ovenTemp)}</span>` : ''}
+              </div>
+            </div>
+
+            ${review ? `
+              <div class="review-banner">
+                <span style="flex-shrink:0; margin-top:2px;">${ICONS.alert}</span>
+                <div>
+                  <strong>Offene Frage / bitte prüfen:</strong><br/>
+                  ${esc(r.reviewNote || 'Dieses Rezept enthält unleserliche oder mit [?] markierte Stellen, die noch kurz überprüft werden sollten.')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="detail-layout">
+              <section class="card">
+                <h2 style="margin:0 0 12px; font-size:1.15rem;">Zutaten</h2>
+                <div class="servings-bar">
+                  <span style="font-size:0.9rem; font-weight:600; color:var(--text-secondary);">Portionen:</span>
+                  <div class="stepper">
+                    <button class="stepper-btn" id="serv-minus" aria-label="Weniger Portionen">−</button>
+                    <strong style="min-width:26px; text-align:center;">${state.detailServings}</strong>
+                    <button class="stepper-btn" id="serv-plus" aria-label="Mehr Portionen">+</button>
+                    ${state.detailServings !== baseServ ? `<button class="btn btn-sm" id="serv-reset" style="color:var(--accent); padding:4px 6px;">Reset</button>` : ''}
+                  </div>
+                </div>
+                <div>
+                  ${(r.ingredients || []).map((ing, idx) => {
+                    if (ing.isHeader) {
+                      return `<div class="detail-ing-header">${esc(ing.name)}</div>`;
+                    }
+                    const scaled = scaleAmount(ing.amount, baseServ, state.detailServings);
+                    const checked = state.cookMode && state.checkedIngs[idx];
+                    return `
+                      <div class="detail-ing-item ${checked ? 'is-checked' : ''}" data-ing-idx="${idx}">
+                        <span class="detail-ing-amount">${esc(scaled)}${ing.unit ? ' ' + esc(ing.unit) : ''}</span>
+                        <span>${esc(ing.name)}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </section>
+
+              <section class="card">
+                <h2 style="margin:0 0 12px; font-size:1.15rem;">Zubereitung</h2>
+                ${(r.steps || []).map((step, idx) => {
+                  const checked = state.cookMode && state.checkedSteps[idx];
+                  return `
+                    <div class="detail-step-item ${checked ? 'is-checked' : ''}" data-step-idx="${idx}">
+                      <div class="step-num" style="margin-top:2px; flex-shrink:0;">${idx + 1}</div>
+                      <div>${esc(step)}</div>
+                    </div>
+                  `;
+                }).join('')}
+
+                ${r.notes ? `
+                  <div style="margin-top:20px; padding:14px 16px; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-md);">
+                    <strong style="display:block; margin-bottom:4px; font-size:0.9rem; color:var(--accent);">Notizen &amp; Tipps</strong>
+                    <div style="white-space:pre-wrap; font-size:0.95rem;">${esc(r.notes)}</div>
+                  </div>
+                ` : ''}
+              </section>
+            </div>
+
+            ${r.image ? `
+              <details class="photo-panel no-print">
+                <summary>${ICONS.image} ${r.isHandwritingPhoto ? 'Original-Foto / Handschrift ansehen' : 'Foto ansehen'}</summary>
+                <img src="${esc(r.image)}" alt="Originalfoto zu ${esc(r.title)}" />
+              </details>
+            ` : ''}
+
+            <div class="detail-actions no-print">
+              <button class="btn btn-primary" id="btn-edit">${ICONS.edit} Bearbeiten</button>
+              <button class="btn btn-secondary" id="btn-duplicate">${ICONS.copy} Duplizieren</button>
+              <button class="btn btn-secondary" id="btn-export-one">${ICONS.download} Als .rezept exportieren</button>
+              <button class="btn btn-secondary" id="btn-print">${ICONS.print} Drucken</button>
+              <button class="btn btn-danger" id="btn-delete">${ICONS.trash} Löschen</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('detail-back').onclick = () => navigate('recipes');
+        document.getElementById('detail-fav-btn').onclick = () => {
+          r.favorite = !r.favorite;
+          saveRecipes();
+          showToast(r.favorite ? 'Zu Favoriten hinzugefügt' : 'Aus Favoriten entfernt');
+          render();
+        };
+        document.getElementById('toggle-cook-mode').onclick = () => {
+          state.cookMode = !state.cookMode;
+          if (!state.cookMode) stopTimerInterval();
+          render();
+        };
+
+        document.getElementById('serv-minus').onclick = () => {
+          if (state.detailServings > 1) { state.detailServings--; render(); }
+        };
+        document.getElementById('serv-plus').onclick = () => {
+          state.detailServings++; render();
+        };
+        const sReset = document.getElementById('serv-reset');
+        if (sReset) sReset.onclick = () => { state.detailServings = baseServ; render(); };
+
+        if (state.cookMode) {
+          root.querySelectorAll('[data-ing-idx]').forEach(el => {
+            el.onclick = () => {
+              const i = el.dataset.ingIdx;
+              state.checkedIngs[i] = !state.checkedIngs[i];
+              el.classList.toggle('is-checked');
+            };
+          });
+          root.querySelectorAll('[data-step-idx]').forEach(el => {
+            el.onclick = () => {
+              const i = el.dataset.stepIdx;
+              state.checkedSteps[i] = !state.checkedSteps[i];
+              el.classList.toggle('is-checked');
+            };
+          });
+          root.querySelectorAll('[data-timer-set]').forEach(btn => {
+            btn.onclick = () => {
+              stopTimerInterval();
+              state.timerSeconds = Number(btn.dataset.timerSet) * 60;
+              render();
+            };
+          });
+          document.getElementById('timer-start-btn').onclick = () => {
+            if (state.timerRunning) {
+              stopTimerInterval();
+              render();
+            } else {
+              if (state.timerSeconds <= 0) state.timerSeconds = 600;
+              startTimer();
+              render();
+            }
+          };
+          document.getElementById('timer-reset-btn').onclick = () => {
+            stopTimerInterval();
+            state.timerSeconds = 0;
+            render();
+          };
+        }
+
+        document.getElementById('btn-edit').onclick = () => navigate('form', { id: r.id });
+        document.getElementById('btn-duplicate').onclick = () => {
+          const copy = JSON.parse(JSON.stringify(r));
+          copy.id = genId();
+          copy.title = r.title + ' (Kopie)';
+          copy.isSample = false;
+          copy.createdAt = new Date().toISOString();
+          copy.updatedAt = copy.createdAt;
+          state.recipes.unshift(copy);
+          saveRecipes();
+          showToast('Rezept dupliziert');
+          navigate('detail', { id: copy.id });
+        };
+        document.getElementById('btn-export-one').onclick = () => exportSingleRecipe(r);
+        document.getElementById('btn-print').onclick = () => window.print();
+        document.getElementById('btn-delete').onclick = () => {
+          showConfirm({
+            title: 'Rezept löschen?',
+            message: `Möchtest du „${r.title}“ wirklich dauerhaft löschen?`,
+            confirmLabel: 'Löschen',
+            danger: true,
+            onConfirm: () => {
+              state.recipes = state.recipes.filter(x => x.id !== r.id);
+              saveRecipes();
+              showToast('Rezept gelöscht');
+              navigate('recipes');
+            }
+          });
+        };
+      }
+
+      /* ============================================================
+         9. VIEW: FÜLLMASKE (NEU / BEARBEITEN IM HEVY-STIL)
+         ============================================================ */
+      let formDraft = null;
+
+      function createEmptyDraft() {
+        return {
+          title: '',
+          category: 'Backen & Kuchen',
+          tagsText: '',
+          servings: 4,
+          prepMinutes: '',
+          cookMinutes: '',
+          ovenTemp: '',
+          source: '',
+          ingredients: [
+            { amount: '', unit: 'g', name: '' }
+          ],
+          steps: [''],
+          notes: '',
+          needsReview: false,
+          reviewNote: '',
+          image: '',
+          isHandwritingPhoto: false
+        };
+      }
+
+      function renderFormView(root) {
+        if (!formDraft || formDraft._editingId !== state.editingRecipeId) {
+          if (state.editingRecipeId) {
+            const existing = state.recipes.find(x => x.id === state.editingRecipeId);
+            formDraft = existing ? {
+              _editingId: existing.id,
+              title: existing.title || '',
+              category: existing.category || 'Backen & Kuchen',
+              tagsText: (existing.tags || []).join(', '),
+              servings: existing.servings || 4,
+              prepMinutes: existing.prepMinutes || '',
+              cookMinutes: existing.cookMinutes || '',
+              ovenTemp: existing.ovenTemp || '',
+              source: existing.source || '',
+              ingredients: existing.ingredients && existing.ingredients.length ? JSON.parse(JSON.stringify(existing.ingredients)) : [{ amount: '', unit: 'g', name: '' }],
+              steps: existing.steps && existing.steps.length ? [...existing.steps] : [''],
+              notes: existing.notes || '',
+              needsReview: !!existing.needsReview,
+              reviewNote: existing.reviewNote || '',
+              image: existing.image || '',
+              isHandwritingPhoto: !!existing.isHandwritingPhoto
+            } : Object.assign(createEmptyDraft(), { _editingId: null });
+          } else {
+            formDraft = Object.assign(createEmptyDraft(), { _editingId: null });
+          }
+        }
+
+        const isEdit = !!state.editingRecipeId;
+        root.innerHTML = `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">${isEdit ? 'Rezept bearbeiten' : 'Neues Rezept'}</h1>
+              <p class="page-subtitle">Strukturierte Eingabemaske – alles wird sofort lokal gespeichert.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="form-cancel-top">Abbrechen</button>
+          </div>
+
+          <datalist id="unit-list">
+            ${UNITS.map(u => `<option value="${esc(u)}"></option>`).join('')}
+          </datalist>
+
+          <form id="recipe-form" novalidate>
+            <section class="form-section">
+              <h2 class="form-section-title">Grunddaten</h2>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="f-title">Titel *</label>
+                  <input class="input" id="f-title" required placeholder="z. B. Omas Käsekuchen" value="${esc(formDraft.title)}" />
+                </div>
+              </div>
+              <div class="form-grid form-grid-2" style="margin-top:14px;">
+                <div class="field">
+                  <label for="f-category">Kategorie</label>
+                  <select class="select" id="f-category">
+                    ${CATEGORIES.map(c => `<option value="${esc(c)}" ${formDraft.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-tags">Tags (Komma-getrennt)</label>
+                  <input class="input" id="f-tags" placeholder="z. B. Klassiker, Schnell, Weihnachten" value="${esc(formDraft.tagsText)}" />
+                </div>
+              </div>
+              <div class="form-grid form-grid-3" style="margin-top:14px;">
+                <div class="field">
+                  <label for="f-servings">Portionen</label>
+                  <input class="input" id="f-servings" type="number" min="1" value="${esc(formDraft.servings)}" />
+                </div>
+                <div class="field">
+                  <label for="f-prep">Vorbereitung (Min.)</label>
+                  <input class="input" id="f-prep" type="number" min="0" placeholder="z. B. 20" value="${esc(formDraft.prepMinutes)}" />
+                </div>
+                <div class="field">
+                  <label for="f-cook">Back-/Kochzeit (Min.)</label>
+                  <input class="input" id="f-cook" type="number" min="0" placeholder="z. B. 40" value="${esc(formDraft.cookMinutes)}" />
+                </div>
+              </div>
+              <div class="form-grid form-grid-2" style="margin-top:14px;">
+                <div class="field">
+                  <label for="f-oven">Ofentemperatur (optional)</label>
+                  <input class="input" id="f-oven" placeholder="z. B. 180 °C Ober-/Unterhitze" value="${esc(formDraft.ovenTemp)}" />
+                </div>
+                <div class="field">
+                  <label for="f-source">Quelle (optional)</label>
+                  <input class="input" id="f-source" placeholder="z. B. Altes blaues Heft, S. 12" value="${esc(formDraft.source)}" />
+                </div>
+              </div>
+            </section>
+
+            <section class="form-section">
+              <h2 class="form-section-title">Zutaten</h2>
+              <div class="ing-list" id="ing-list-container">
+                ${formDraft.ingredients.map((ing, i) => ing.isHeader ? `
+                  <div class="ing-row is-header" data-idx="${i}">
+                    <input class="input ing-name-input" data-field="name" placeholder="Abschnitt, z. B. Für den Teig" value="${esc(ing.name)}" />
+                    <div class="row-actions">
+                      <button type="button" class="mini-btn" data-ing-up="${i}" title="Nach oben">${ICONS.up}</button>
+                      <button type="button" class="mini-btn" data-ing-down="${i}" title="Nach unten">${ICONS.down}</button>
+                      <button type="button" class="mini-btn del" data-ing-del="${i}" title="Entfernen">${ICONS.trash}</button>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="ing-row" data-idx="${i}">
+                    <input class="input" data-field="amount" placeholder="Menge" value="${esc(ing.amount || '')}" />
+                    <input class="input" list="unit-list" data-field="unit" placeholder="Einheit" value="${esc(ing.unit || '')}" />
+                    <input class="input ing-name-input" data-field="name" placeholder="Zutat" value="${esc(ing.name || '')}" />
+                    <div class="row-actions">
+                      <button type="button" class="mini-btn" data-ing-up="${i}" title="Nach oben">${ICONS.up}</button>
+                      <button type="button" class="mini-btn" data-ing-down="${i}" title="Nach unten">${ICONS.down}</button>
+                      <button type="button" class="mini-btn del" data-ing-del="${i}" title="Entfernen">${ICONS.trash}</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft btn-sm" id="add-ing-btn">${ICONS.plus} Zutat</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="add-header-btn">${ICONS.plus} Abschnitt</button>
+              </div>
+            </section>
+
+            <section class="form-section">
+              <h2 class="form-section-title">Zubereitungsschritte</h2>
+              <div id="steps-container">
+                ${formDraft.steps.map((s, i) => `
+                  <div class="step-row" data-step-idx="${i}">
+                    <div class="step-num">${i + 1}</div>
+                    <textarea class="textarea" data-step-input="${i}" rows="2" placeholder="Schritt ${i + 1} beschreiben…">${esc(s)}</textarea>
+                    <div class="row-actions" style="flex-direction:column; margin-top:2px;">
+                      <button type="button" class="mini-btn" data-step-up="${i}" title="Nach oben">${ICONS.up}</button>
+                      <button type="button" class="mini-btn" data-step-down="${i}" title="Nach unten">${ICONS.down}</button>
+                      <button type="button" class="mini-btn del" data-step-del="${i}" title="Entfernen">${ICONS.trash}</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" id="add-step-btn">${ICONS.plus} Schritt</button>
+            </section>
+
+            <section class="form-section">
+              <h2 class="form-section-title">Notizen, Foto &amp; Prüfung</h2>
+              <div class="field" style="margin-bottom:14px;">
+                <label for="f-notes">Notizen &amp; Randbemerkungen</label>
+                <textarea class="textarea" id="f-notes" placeholder="Omas Tipps, Variationen, Erinnerungen…">${esc(formDraft.notes)}</textarea>
+              </div>
+
+              <label class="checkbox-row" style="margin-bottom:12px;">
+                <input type="checkbox" id="f-needs-review" ${formDraft.needsReview ? 'checked' : ''} />
+                <span>
+                  <strong>Offene Fragen / noch prüfen</strong><br/>
+                  <small style="color:var(--text-secondary);">Hilfreich, wenn in einem handschriftlichen Foto etwas unleserlich war.</small>
+                </span>
+              </label>
+
+              ${formDraft.needsReview ? `
+                <div class="field" style="margin-bottom:14px;">
+                  <label for="f-review-note">Was soll noch geprüft werden?</label>
+                  <input class="input" id="f-review-note" placeholder="z. B. Zuckermenge schwer lesbar (150 oder 250 g?)" value="${esc(formDraft.reviewNote)}" />
+                </div>
+              ` : ''}
+
+              <div class="field">
+                <label for="f-photo">Foto anhängen (optional, wird automatisch verkleinert)</label>
+                <input type="file" id="f-photo" accept="image/*" class="input" style="padding:8px;" />
+              </div>
+              <label class="checkbox-row" style="margin-top:10px;">
+                <input type="checkbox" id="f-is-handwriting" ${formDraft.isHandwritingPhoto ? 'checked' : ''} />
+                <span>Ist Original-Handschriftfoto</span>
+              </label>
+              ${formDraft.image ? `
+                <div class="photo-preview-box">
+                  <img src="${esc(formDraft.image)}" alt="Vorschau" />
+                  <button type="button" class="btn btn-danger btn-sm" id="remove-photo-btn" style="width:100%; border-radius:0;">Foto entfernen</button>
+                </div>
+              ` : ''}
+            </section>
+
+            <div class="form-sticky-bar">
+              <button type="button" class="btn btn-secondary" id="form-cancel">Abbrechen</button>
+              <button type="submit" class="btn btn-primary">Speichern</button>
+            </div>
+          </form>
+        `;
+
+        const syncBasicFields = () => {
+          formDraft.title = document.getElementById('f-title').value;
+          formDraft.category = document.getElementById('f-category').value;
+          formDraft.tagsText = document.getElementById('f-tags').value;
+          formDraft.servings = Number(document.getElementById('f-servings').value) || 4;
+          formDraft.prepMinutes = document.getElementById('f-prep').value;
+          formDraft.cookMinutes = document.getElementById('f-cook').value;
+          formDraft.ovenTemp = document.getElementById('f-oven').value;
+          formDraft.source = document.getElementById('f-source').value;
+          formDraft.notes = document.getElementById('f-notes').value;
+          formDraft.needsReview = document.getElementById('f-needs-review').checked;
+          const rn = document.getElementById('f-review-note');
+          if (rn) formDraft.reviewNote = rn.value;
+          formDraft.isHandwritingPhoto = document.getElementById('f-is-handwriting').checked;
+
+          root.querySelectorAll('.ing-row').forEach(row => {
+            const idx = Number(row.dataset.idx);
+            const item = formDraft.ingredients[idx];
+            if (!item) return;
+            row.querySelectorAll('[data-field]').forEach(inp => {
+              item[inp.dataset.field] = inp.value;
+            });
+          });
+          root.querySelectorAll('[data-step-input]').forEach(ta => {
+            formDraft.steps[Number(ta.dataset.stepInput)] = ta.value;
+          });
+        };
+
+        const cancelAction = () => {
+          formDraft = null;
+          navigate(state.editingRecipeId ? 'detail' : 'recipes', { id: state.editingRecipeId });
+        };
+        document.getElementById('form-cancel').onclick = cancelAction;
+        document.getElementById('form-cancel-top').onclick = cancelAction;
+
+        document.getElementById('f-needs-review').onchange = () => { syncBasicFields(); renderFormView(root); };
+
+        document.getElementById('add-ing-btn').onclick = () => {
+          syncBasicFields();
+          formDraft.ingredients.push({ amount: '', unit: 'g', name: '' });
+          renderFormView(root);
+        };
+        document.getElementById('add-header-btn').onclick = () => {
+          syncBasicFields();
+          formDraft.ingredients.push({ isHeader: true, name: '' });
+          renderFormView(root);
+        };
+        root.querySelectorAll('[data-ing-up]').forEach(b => b.onclick = () => {
+          syncBasicFields();
+          const i = Number(b.dataset.ingUp);
+          if (i > 0) { [formDraft.ingredients[i - 1], formDraft.ingredients[i]] = [formDraft.ingredients[i], formDraft.ingredients[i - 1]]; renderFormView(root); }
+        });
+        root.querySelectorAll('[data-ing-down]').forEach(b => b.onclick = () => {
+          syncBasicFields();
+          const i = Number(b.dataset.ingDown);
+          if (i < formDraft.ingredients.length - 1) { [formDraft.ingredients[i + 1], formDraft.ingredients[i]] = [formDraft.ingredients[i], formDraft.ingredients[i + 1]]; renderFormView(root); }
+        });
+        root.querySelectorAll('[data-ing-del]').forEach(b => b.onclick = () => {
+          syncBasicFields();
+          formDraft.ingredients.splice(Number(b.dataset.ingDel), 1);
+          renderFormView(root);
+        });
+
+        document.getElementById('add-step-btn').onclick = () => {
+          syncBasicFields();
+          formDraft.steps.push('');
+          renderFormView(root);
+        };
+        root.querySelectorAll('[data-step-up]').forEach(b => b.onclick = () => {
+          syncBasicFields();
+          const i = Number(b.dataset.stepUp);
+          if (i > 0) { [formDraft.steps[i - 1], formDraft.steps[i]] = [formDraft.steps[i], formDraft.steps[i - 1]]; renderFormView(root); }
+        });
+        root.querySelectorAll('[data-step-down]').forEach(b => b.onclick = () => {
+          syncBasicFields();
+          const i = Number(b.dataset.stepDown);
+          if (i < formDraft.steps.length - 1) { [formDraft.steps[i + 1], formDraft.steps[i]] = [formDraft.steps[i], formDraft.steps[i + 1]]; renderFormView(root); }
+        });
+        root.querySelectorAll('[data-step-del]').forEach(b => b.onclick = () => {
+          syncBasicFields();
+          formDraft.steps.splice(Number(b.dataset.stepDel), 1);
+          renderFormView(root);
+        });
+
+        document.getElementById('f-photo').onchange = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          syncBasicFields();
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxW = 800;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxW) {
+                h = Math.round((h * maxW) / w);
+                w = maxW;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              formDraft.image = canvas.toDataURL('image/jpeg', 0.78);
+              renderFormView(root);
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        };
+
+        const rmPhoto = document.getElementById('remove-photo-btn');
+        if (rmPhoto) rmPhoto.onclick = () => {
+          syncBasicFields();
+          formDraft.image = '';
+          renderFormView(root);
+        };
+
+        document.getElementById('recipe-form').onsubmit = (e) => {
+          e.preventDefault();
+          syncBasicFields();
+          const title = formDraft.title.trim();
+          if (!title) {
+            showToast('Bitte gib einen Rezepttitel ein.');
+            document.getElementById('f-title').focus();
+            return;
+          }
+
+          const cleanIngredients = formDraft.ingredients
+            .filter(i => (i.name || '').trim() || (i.amount || '').trim())
+            .map(i => i.isHeader
+              ? { isHeader: true, name: (i.name || '').trim() }
+              : { amount: (i.amount || '').trim(), unit: (i.unit || '').trim(), name: (i.name || '').trim() }
+            );
+          const cleanSteps = formDraft.steps.map(s => s.trim()).filter(Boolean);
+          const cleanTags = formDraft.tagsText.split(',').map(t => t.trim()).filter(Boolean);
+          const now = new Date().toISOString();
+
+          if (state.editingRecipeId) {
+            const idx = state.recipes.findIndex(x => x.id === state.editingRecipeId);
+            if (idx !== -1) {
+              state.recipes[idx] = Object.assign({}, state.recipes[idx], {
+                title,
+                category: formDraft.category,
+                tags: cleanTags,
+                servings: Number(formDraft.servings) || 4,
+                prepMinutes: Number(formDraft.prepMinutes) || 0,
+                cookMinutes: Number(formDraft.cookMinutes) || 0,
+                ovenTemp: formDraft.ovenTemp.trim(),
+                source: formDraft.source.trim(),
+                ingredients: cleanIngredients,
+                steps: cleanSteps,
+                notes: formDraft.notes.trim(),
+                needsReview: !!formDraft.needsReview,
+                reviewNote: formDraft.reviewNote.trim(),
+                image: formDraft.image,
+                isHandwritingPhoto: !!formDraft.isHandwritingPhoto,
+                isSample: false,
+                updatedAt: now
+              });
+              saveRecipes();
+              const savedId = state.recipes[idx].id;
+              formDraft = null;
+              showToast('Rezept gespeichert');
+              navigate('detail', { id: savedId });
+              return;
+            }
+          }
+
+          const newRecipe = {
+            id: genId(),
+            title,
+            category: formDraft.category,
+            tags: cleanTags,
+            servings: Number(formDraft.servings) || 4,
+            prepMinutes: Number(formDraft.prepMinutes) || 0,
+            cookMinutes: Number(formDraft.cookMinutes) || 0,
+            ovenTemp: formDraft.ovenTemp.trim(),
+            source: formDraft.source.trim(),
+            ingredients: cleanIngredients,
+            steps: cleanSteps,
+            notes: formDraft.notes.trim(),
+            favorite: false,
+            needsReview: !!formDraft.needsReview,
+            reviewNote: formDraft.reviewNote.trim(),
+            image: formDraft.image,
+            isHandwritingPhoto: !!formDraft.isHandwritingPhoto,
+            isSample: false,
+            createdAt: now,
+            updatedAt: now
+          };
+          state.recipes.unshift(newRecipe);
+          saveRecipes();
+          formDraft = null;
+          showToast('Neues Rezept hinzugefügt');
+          navigate('detail', { id: newRecipe.id });
+        };
+      }
+
+      /* ============================================================
+         10. VIEW: ARCHIV, EXPORT, IMPORT & EINSTELLUNGEN
+         ============================================================ */
+      function downloadTextFile(filename, content) {
+        const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportAllArchive() {
+        const payload = {
+          format: 'mamas-rezeptbuch',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          appTitle: state.settings.appTitle || 'Mamas Rezeptbuch',
+          recipes: state.recipes
+        };
+        const date = new Date().toISOString().slice(0, 10);
+        downloadTextFile(`mamas-rezeptbuch-${date}.rezeptbuch`, JSON.stringify(payload, null, 2));
+        state.settings.lastBackupAt = new Date().toISOString();
+        saveSettings();
+        showToast('Archiv als .rezeptbuch gespeichert');
+        render();
+      }
+
+      function exportSingleRecipe(r) {
+        const payload = {
+          format: 'mamas-rezeptbuch',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          appTitle: state.settings.appTitle || 'Mamas Rezeptbuch',
+          recipes: [r]
+        };
+        const slug = (r.title || 'rezept').toLowerCase().replace(/[^a-z0-9äöüß]+/gi, '-').replace(/^-|-$/g, '');
+        downloadTextFile(`${slug || 'rezept'}.rezept`, JSON.stringify(payload, null, 2));
+        showToast('Rezept als .rezept exportiert');
+      }
+
+      function normalizeRecipe(r) {
+        const now = new Date().toISOString();
+        r = r || {};
+        return {
+          id: r.id || genId(),
+          title: r.title || 'Unbenanntes Rezept',
+          category: CATEGORIES.includes(r.category) ? r.category : 'Sonstiges',
+          tags: Array.isArray(r.tags) ? r.tags : [],
+          servings: Number(r.servings) || 4,
+          prepMinutes: Number(r.prepMinutes) || 0,
+          cookMinutes: Number(r.cookMinutes) || 0,
+          ovenTemp: r.ovenTemp || '',
+          source: r.source || '',
+          ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
+          steps: Array.isArray(r.steps) ? r.steps : [],
+          notes: r.notes || '',
+          favorite: !!r.favorite,
+          needsReview: !!r.needsReview,
+          reviewNote: r.reviewNote || '',
+          image: r.image || '',
+          isHandwritingPhoto: !!r.isHandwritingPhoto,
+          isSample: !!r.isSample,
+          createdAt: r.createdAt || now,
+          updatedAt: r.updatedAt || now
+        };
+      }
+
+      function normalizeImportedRecipes(parsed) {
+        if (!parsed) return null;
+        if (Array.isArray(parsed)) return parsed;
+        if (parsed.recipes && Array.isArray(parsed.recipes)) return parsed.recipes;
+        if (typeof parsed === 'object' && parsed.title) return [parsed];
+        return null;
+      }
+
+      function importRecipesJSON(rawText, mode) {
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (e) {
+          state.importFeedback = { type: 'error', text: 'Die Datei oder der Text enthält kein gültiges JSON-Format. Bitte prüfe, ob alles vollständig kopiert wurde.' };
+          render();
+          return;
+        }
+        const incoming = normalizeImportedRecipes(parsed);
+        if (!incoming || incoming.length === 0) {
+          state.importFeedback = { type: 'error', text: 'Es wurden keine Rezepte im Import gefunden.' };
+          render();
+          return;
+        }
+
+        const now = new Date().toISOString();
+        const normalized = incoming.map(r => ({
+          id: r.id || genId(),
+          title: r.title || 'Unbenanntes Rezept',
+          category: CATEGORIES.includes(r.category) ? r.category : 'Sonstiges',
+          tags: Array.isArray(r.tags) ? r.tags : [],
+          servings: Number(r.servings) || 4,
+          prepMinutes: Number(r.prepMinutes) || 0,
+          cookMinutes: Number(r.cookMinutes) || 0,
+          ovenTemp: r.ovenTemp || '',
+          source: r.source || '',
+          ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
+          steps: Array.isArray(r.steps) ? r.steps : [],
+          notes: r.notes || '',
+          favorite: !!r.favorite,
+          needsReview: !!r.needsReview,
+          reviewNote: r.reviewNote || '',
+          image: r.image || '',
+          isHandwritingPhoto: !!r.isHandwritingPhoto,
+          isSample: !!r.isSample,
+          createdAt: r.createdAt || now,
+          updatedAt: r.updatedAt || now
+        }));
+
+        if (mode === 'replace') {
+          state.recipes = normalized;
+          saveRecipes();
+          state.importFeedback = { type: 'success', text: `Sammlung ersetzt: ${normalized.length} ${normalized.length === 1 ? 'Rezept' : 'Rezepte'} geladen.` };
+        } else {
+          let added = 0;
+          let updated = 0;
+          normalized.forEach(item => {
+            const idx = state.recipes.findIndex(x => x.id === item.id);
+            if (idx !== -1) {
+              state.recipes[idx] = item;
+              updated++;
+            } else {
+              state.recipes.unshift(item);
+              added++;
+            }
+          });
+          saveRecipes();
+          state.importFeedback = {
+            type: 'success',
+            text: `${added} neue ${added === 1 ? 'Rezept' : 'Rezepte'} hinzugefügt${updated ? `, ${updated} aktualisiert` : ''}.`
+          };
+        }
+        showToast('Import erfolgreich');
+        render();
+      }
+
+      function estimateStorageKB() {
+        try {
+          const bytes = (activeStorage.getItem(STORAGE_KEY) || '').length * 2;
+          return (bytes / 1024).toFixed(1).replace('.', ',') + ' KB';
+        } catch (e) {
+          return '–';
+        }
+      }
+
+      function renderArchiveView(root) {
+        const favCount = state.recipes.filter(r => r.favorite).length;
+        const reviewCount = state.recipes.filter(hasReviewFlag).length;
+        const sampleCount = state.recipes.filter(r => r.isSample).length;
+        const lastBackupText = state.settings.lastBackupAt
+          ? new Date(state.settings.lastBackupAt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+          : 'Noch keins';
+
+        root.innerHTML = `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Archiv &amp; Backup</h1>
+              <p class="page-subtitle">Eigener Dateityp, sichere Backups und Einstellungen.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="kpi-card"><div class="kpi-val">${state.recipes.length}</div><div class="kpi-label">Rezepte gesamt</div></div>
+            <div class="kpi-card"><div class="kpi-val">${favCount}</div><div class="kpi-label">Favoriten</div></div>
+            <div class="kpi-card"><div class="kpi-val">${reviewCount}</div><div class="kpi-label">Offene Fragen</div></div>
+            <div class="kpi-card"><div class="kpi-val" style="font-size:1.25rem; padding-top:4px;">${estimateStorageKB()}</div><div class="kpi-label">Speicher (lokal)</div></div>
+          </div>
+
+          <section class="form-section">
+            <h2 class="form-section-title">${ICONS.download} Eigener Dateityp &amp; Backup</h2>
+            <p style="margin:0 0 14px; color:var(--text-secondary); font-size:0.93rem;">
+              Alle Rezepte lassen sich als <span class="code-inline">.rezeptbuch</span> (gesamtes Archiv) oder einzeln als <span class="code-inline">.rezept</span> sichern.
+              Technisch sind beide Dateien sauberes, offenes UTF-8 JSON – ideal zum Weitergeben, Archivieren und Sichern.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+              <button class="btn btn-primary" id="btn-export-all">${ICONS.download} Als .rezeptbuch speichern</button>
+              <span style="font-size:0.85rem; color:var(--text-secondary);">Letztes Backup: <strong>${esc(lastBackupText)}</strong></span>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h2 class="form-section-title">${ICONS.upload} Datei importieren</h2>
+            <p style="margin:0 0 8px; color:var(--text-secondary); font-size:0.9rem;">
+              Akzeptiert <span class="code-inline">.rezeptbuch</span>, <span class="code-inline">.rezept</span> und <span class="code-inline">.json</span>.
+            </p>
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="import-mode" value="merge" checked />
+                <span><strong>Zusammenführen</strong> (bestehende behalten, neue hinzufügen)</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="import-mode" value="replace" />
+                <span><strong>Komplett ersetzen</strong> (bisherige Liste durch die Datei ersetzen)</span>
+              </label>
+            </div>
+            <input type="file" id="file-import-input" accept=".rezeptbuch,.rezept,.json,application/json" class="input" style="padding:10px; max-width:420px;" />
+            ${state.importFeedback ? `<div class="alert-box ${state.importFeedback.type === 'success' ? 'alert-success' : 'alert-error'}">${esc(state.importFeedback.text)}</div>` : ''}
+          </section>
+
+          <section class="form-section">
+            <h2 class="form-section-title">JSON-Charge direkt einfügen</h2>
+            <p style="margin:0 0 10px; color:var(--text-secondary); font-size:0.9rem;">
+              Perfekt für schnelle Foto-Chargen: einfach ein <span class="code-inline">.rezeptbuch</span>-Objekt, ein einzelnes Rezept oder ein JSON-Array <span class="code-inline">[...]</span> hier einfügen.
+            </p>
+            <textarea class="textarea" id="paste-import-area" rows="5" placeholder='[{"title": "Apfelstrudel", ...}]' style="font-family:ui-monospace, monospace; font-size:0.85rem;"></textarea>
+            <div style="margin-top:10px;">
+              <button class="btn btn-soft" id="btn-paste-import">${ICONS.plus} Importieren &amp; Zusammenführen</button>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h2 class="form-section-title">Einstellungen &amp; Theme</h2>
+            <div class="form-grid form-grid-2">
+              <div class="field">
+                <label for="s-app-title">Name des Rezeptbuchs</label>
+                <div style="display:flex; gap:8px;">
+                  <input class="input" id="s-app-title" value="${esc(state.settings.appTitle)}" />
+                  <button class="btn btn-secondary" id="btn-save-title">Übernehmen</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Hell- / Dunkel-Modus</label>
+                <button class="btn btn-secondary" id="btn-settings-theme" style="justify-content:flex-start;">
+                  ${state.settings.theme === 'dark' ? ICONS.sun : ICONS.moon}
+                  ${state.settings.theme === 'dark' ? 'Zum hellen Modus wechseln' : 'Zum Dark-Mode wechseln'}
+                </button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:18px;">
+              <label>Farb-Theme</label>
+              <div class="swatch-row-inline">
+                ${ACCENT_THEMES.map(t => `
+                  <button type="button" class="swatch-pill ${state.settings.accent === t.id ? 'active' : ''}" data-settings-accent="${t.id}">
+                    <span class="swatch-circle" style="background:${t.color};"></span>
+                    <span>${esc(t.label)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
+              <button class="btn btn-secondary" id="btn-sync-online">Online-Stand laden (Passwort nötig)</button>
+              <button class="btn btn-secondary" id="btn-lock-device">Auf diesem Gerät sperren</button>
+              ${sampleCount > 0 ? `<button class="btn btn-secondary" id="btn-remove-samples">Beispielrezepte entfernen (${sampleCount})</button>` : ''}
+              <button class="btn btn-danger" id="btn-clear-all">${ICONS.trash} Alles löschen</button>
+            </div>
+          </section>
+        `;
+
+        document.getElementById('btn-export-all').onclick = exportAllArchive;
+
+        document.getElementById('file-import-input').onchange = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const mode = document.querySelector('input[name="import-mode"]:checked').value;
+          const reader = new FileReader();
+          reader.onload = (ev) => importRecipesJSON(ev.target.result, mode);
+          reader.readAsText(file, 'utf-8');
+        };
+
+        document.getElementById('btn-paste-import').onclick = () => {
+          const txt = document.getElementById('paste-import-area').value.trim();
+          if (!txt) {
+            showToast('Bitte füge zuerst JSON-Text ein.');
+            return;
+          }
+          importRecipesJSON(txt, 'merge');
+        };
+
+        document.getElementById('btn-save-title').onclick = () => {
+          const val = document.getElementById('s-app-title').value.trim() || 'Mamas Rezeptbuch';
+          state.settings.appTitle = val;
+          saveSettings();
+          applyAppTitle();
+          showToast('Titel aktualisiert');
+        };
+
+        document.getElementById('btn-settings-theme').onclick = () => {
+          toggleTheme();
+          render();
+        };
+
+        root.querySelectorAll('[data-settings-accent]').forEach(btn => {
+          btn.onclick = () => setAccent(btn.dataset.settingsAccent);
+        });
+
+        document.getElementById('btn-sync-online').onclick = () => {
+          const modalRoot = document.getElementById('modal-root');
+          modalRoot.innerHTML = `
+            <div class="modal-backdrop" id="sync-modal-bg">
+              <form class="modal" id="sync-modal-form">
+                <h3>Online-Stand laden</h3>
+                <p style="margin-bottom:12px;">Lädt <span class="code-inline">recipes.enc.json</span> neu herunter und entschlüsselt sie. Lokal gespeicherte Favoriten bleiben beim Zusammenführen erhalten.</p>
+                <div class="field" style="margin-bottom:12px;">
+                  <label for="sync-pw">Passwort</label>
+                  <input type="password" class="input" id="sync-pw" placeholder="Passwort eingeben" autocomplete="current-password" required />
+                </div>
+                <div class="radio-group" style="margin-top:0;">
+                  <label class="radio-option">
+                    <input type="radio" name="sync-mode" value="merge" checked />
+                    <span><strong>Zusammenführen</strong> (neue &amp; geänderte übernehmen, eigene behalten)</span>
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="sync-mode" value="replace" />
+                    <span><strong>Komplett ersetzen</strong> (mit Online-Stand überschreiben)</span>
+                  </label>
+                </div>
+                <div id="sync-err" class="lock-error hidden" style="margin-bottom:12px;"></div>
+                <div class="modal-actions">
+                  <button type="button" class="btn btn-secondary" id="sync-cancel">Abbrechen</button>
+                  <button type="submit" class="btn btn-primary" id="sync-submit">Laden &amp; entschlüsseln</button>
+                </div>
+              </form>
+            </div>
+          `;
+          const close = () => { modalRoot.innerHTML = ''; };
+          document.getElementById('sync-cancel').onclick = close;
+          document.getElementById('sync-modal-bg').onclick = (e) => { if (e.target.id === 'sync-modal-bg') close(); };
+          document.getElementById('sync-modal-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const pw = document.getElementById('sync-pw').value;
+            const mode = document.querySelector('input[name="sync-mode"]:checked').value;
+            const errEl = document.getElementById('sync-err');
+            const submitBtn = document.getElementById('sync-submit');
+            errEl.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Lädt…';
+            try {
+              const payload = await fetchAndDecryptRecipes(pw);
+              const incoming = Array.isArray(payload) ? payload : (Array.isArray(payload.recipes) ? payload.recipes : []);
+              if (!incoming.length) throw new Error('INVALID_FORMAT');
+              const normalized = incoming.map(normalizeRecipe);
+              if (mode === 'replace') {
+                state.recipes = normalized;
+              } else {
+                normalized.forEach(item => {
+                  const idx = state.recipes.findIndex(x => x.id === item.id);
+                  if (idx !== -1) {
+                    const keepFav = state.recipes[idx].favorite;
+                    state.recipes[idx] = Object.assign({}, item, { favorite: keepFav || item.favorite });
+                  } else {
+                    state.recipes.push(item);
+                  }
+                });
+              }
+              if (payload && payload.exportedAt) {
+                state.settings.lastSyncedAt = payload.exportedAt;
+                saveSettings();
+              }
+              saveRecipes();
+              close();
+              showToast('Online-Stand erfolgreich übernommen');
+              render();
+            } catch (err) {
+              errEl.textContent = formatCryptoError(err);
+              errEl.classList.remove('hidden');
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Laden & entschlüsseln';
+            }
+          };
+          setTimeout(() => { const p = document.getElementById('sync-pw'); if (p) p.focus(); }, 30);
+        };
+
+        document.getElementById('btn-lock-device').onclick = () => {
+          showConfirm({
+            title: 'Auf diesem Gerät sperren?',
+            message: 'Die lokal gespeicherten Rezepte werden aus diesem Browser entfernt, damit beim nächsten Öffnen wieder das Passwort abgefragt wird. Falls du eigene Rezepte ergänzt hast, speichere vorher ein .rezeptbuch-Backup.',
+            confirmLabel: 'Sperren',
+            danger: true,
+            onConfirm: () => {
+              localStorage.removeItem(STORAGE_KEY);
+              sessionStorage.removeItem(STORAGE_KEY);
+              state.recipes = [];
+              showLockScreen();
+            }
+          });
+        };
+
+        const rmSamples = document.getElementById('btn-remove-samples');
+        if (rmSamples) rmSamples.onclick = () => {
+          state.recipes = state.recipes.filter(r => !r.isSample);
+          saveRecipes();
+          showToast('Beispielrezepte entfernt');
+          render();
+        };
+
+        document.getElementById('btn-clear-all').onclick = () => {
+          showConfirm({
+            title: 'Wirklich alles löschen?',
+            message: 'Alle gespeicherten Rezepte werden aus diesem Browser entfernt. Erstelle vorher am besten ein .rezeptbuch-Backup.',
+            confirmLabel: 'Ja, alles löschen',
+            danger: true,
+            onConfirm: () => {
+              state.recipes = [];
+              saveRecipes();
+              showToast('Alle Rezepte gelöscht');
+              render();
+            }
+          });
+        };
+      }
+
+      /* ============================================================
+         11. INITIALISIERUNG
+         ============================================================ */
+      function initShellIcons() {
+        document.getElementById('sidebar-brand-icon').innerHTML = ICONS.book;
+        document.getElementById('mobile-brand-icon').innerHTML = ICONS.book;
+        document.querySelectorAll('[data-icon]').forEach(el => {
+          el.innerHTML = ICONS[el.dataset.icon] || '';
+        });
+
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.nav;
+            if (target === 'new') navigate('form');
+            else navigate(target);
+          });
+        });
+
+        document.getElementById('theme-toggle-desktop').onclick = toggleTheme;
+        document.getElementById('theme-toggle-mobile').onclick = toggleTheme;
+
+        const cDesk = document.getElementById('color-toggle-desktop');
+        const cMob = document.getElementById('color-toggle-mobile');
+        cDesk.onclick = (e) => { e.stopPropagation(); toggleColorPopover(cDesk); };
+        cMob.onclick = (e) => { e.stopPropagation(); toggleColorPopover(cMob); };
+
+        document.addEventListener('click', (e) => {
+          if (state.colorPopoverOpen && !e.target.closest('.color-popover')) {
+            closeColorPopover();
+          }
+        });
+
+        document.getElementById('bnav-search-jump').onclick = () => {
+          navigate('recipes');
+          setTimeout(() => {
+            const si = document.getElementById('search-input');
+            if (si) si.focus();
+          }, 50);
+        };
+      }
+
+      const appShellEl = document.querySelector('.app-shell');
+      const lockScreenEl = document.getElementById('lock-screen');
+      const lockFormEl = document.getElementById('lock-form');
+      const lockPwEl = document.getElementById('lock-pw-input');
+      const lockRememberEl = document.getElementById('lock-remember-cb');
+      const lockSubmitEl = document.getElementById('lock-submit-btn');
+      const lockErrorEl = document.getElementById('lock-error');
+      const lockEyeEl = document.getElementById('lock-eye-btn');
+
+      lockEyeEl.onclick = () => {
+        const isPw = lockPwEl.type === 'password';
+        lockPwEl.type = isPw ? 'text' : 'password';
+        lockEyeEl.setAttribute('aria-label', isPw ? 'Passwort verbergen' : 'Passwort anzeigen');
+      };
+
+      function showLockScreen() {
+        appShellEl.classList.add('hidden');
+        lockScreenEl.classList.remove('hidden');
+        lockPwEl.value = '';
+        lockErrorEl.classList.add('hidden');
+        lockSubmitEl.disabled = false;
+        lockSubmitEl.textContent = 'Entsperren';
+        setTimeout(() => lockPwEl.focus(), 80);
+      }
+
+      function enterApp() {
+        lockScreenEl.classList.add('hidden');
+        appShellEl.classList.remove('hidden');
+        updateNavHighlight();
+        render();
+      }
+
+      lockFormEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pw = lockPwEl.value;
+        if (!pw) return;
+        lockErrorEl.classList.add('hidden');
+        lockSubmitEl.disabled = true;
+        lockSubmitEl.textContent = 'Wird entschlüsselt…';
+
+        try {
+          const payload = await fetchAndDecryptRecipes(pw);
+          const list = Array.isArray(payload) ? payload : (Array.isArray(payload.recipes) ? payload.recipes : null);
+          if (!list) throw new Error('INVALID_FORMAT');
+
+          activeStorage = lockRememberEl.checked ? localStorage : sessionStorage;
+          if (lockRememberEl.checked) {
+            sessionStorage.removeItem(STORAGE_KEY);
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+
+          state.recipes = list.map(normalizeRecipe);
+          saveRecipes(false);
+
+          if (payload && payload.appTitle && !state.settings.appTitle) {
+            state.settings.appTitle = payload.appTitle;
+          }
+          if (payload && payload.exportedAt) {
+            state.settings.lastSyncedAt = payload.exportedAt;
+          }
+          saveSettings();
+          applyAppTitle();
+          enterApp();
+        } catch (err) {
+          lockErrorEl.textContent = formatCryptoError(err);
+          lockErrorEl.classList.remove('hidden');
+          lockSubmitEl.disabled = false;
+          lockSubmitEl.textContent = 'Entsperren';
+          lockPwEl.select();
+        }
+      });
+
+      const alreadyUnlocked = loadState();
+      initShellIcons();
+      if (alreadyUnlocked) {
+        enterApp();
+      } else {
+        showLockScreen();
+      }
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.warn('Service Worker Registrierung fehlgeschlagen:', err);
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
